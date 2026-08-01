@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omar & Yara Wedding Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ivory: #e2d1bd;
+      --paper: #f3e5d3;
+      --ink: #2f2722;
+      --muted: #746456;
+      --gold: #b78f4f;
+      --gold-dark: #84612f;
+      --rose: #c99a8e;
+      --olive: #7f876b;
+      --line: rgba(47, 39, 34, .18);
+      --shadow: 0 30px 90px rgba(47, 39, 34, .2);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(201, 154, 142, .16), transparent 28%),
+        radial-gradient(circle at 82% 14%, rgba(183, 143, 79, .18), transparent 30%),
+        linear-gradient(135deg, #d7c3ac 0%, #e2d1bd 42%, #cdb79f 100%);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    body.invitation-open { overflow: auto; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(255, 253, 248, .9), transparent 34%),
+        linear-gradient(135deg, #d0b79d, #ead9c5 52%, #c9ad92);
+      transition: opacity .85s ease, visibility .85s ease;
+    }
+    .intro.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .envelope-stage {
+      width: min(520px, 92vw);
+      display: grid;
+      gap: 24px;
+      justify-items: center;
+      perspective: 1200px;
+    }
+    .intro-text {
+      text-align: center;
+      animation: softRise .9s ease both;
+    }
+    .intro-text p {
+      margin: 0 0 8px;
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .intro-text h1 {
+      margin: 0;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(42px, 9vw, 76px);
+      line-height: .95;
+    }
+    .envelope-button {
+      position: relative;
+      width: min(430px, 88vw);
+      height: 284px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 28px 45px rgba(49, 40, 36, .2));
+      animation: envelopeFloat 5.5s ease-in-out infinite;
+    }
+    .envelope-back,
+    .envelope-front,
+    .envelope-flap,
+    .letter-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+    }
+    .envelope-back {
+      z-index: 1;
+      background: linear-gradient(135deg, #dfc2a8, #f1ddc8);
+      border: 1px solid rgba(49, 40, 36, .14);
+    }
+    .letter-card {
+      z-index: 2;
+      inset: 16px 20px auto;
+      height: 244px;
+      padding: 30px 24px;
+      background: var(--paper);
+      border: 1px solid rgba(198, 161, 91, .32);
+      box-shadow: 0 12px 30px rgba(49, 40, 36, .12);
+      transform: translateY(60px);
+      transition: transform 1s cubic-bezier(.16,1,.3,1), z-index 0s 1s;
+      text-align: center;
+    }
+    .letter-card span {
+      display: block;
+      color: var(--gold-dark);
+      font-family: Cinzel, serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .letter-card strong {
+      display: block;
+      margin-top: 16px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 44px;
+      line-height: 1;
+    }
+    .letter-card small {
+      display: block;
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .envelope-front {
+      z-index: 3;
+      clip-path: polygon(0 32%, 50% 72%, 100% 32%, 100% 100%, 0 100%);
+      background: linear-gradient(135deg, #dec0a3, #f0dac5);
+      border: 1px solid rgba(49, 40, 36, .12);
+    }
+    .envelope-front::before,
+    .envelope-front::after {
+      content: "";
+      position: absolute;
+      inset: 32% 0 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.2), transparent);
+      clip-path: polygon(0 0, 50% 50%, 0 100%);
+    }
+    .envelope-front::after {
+      clip-path: polygon(100% 0, 50% 50%, 100% 100%);
+    }
+    .envelope-flap {
+      z-index: 4;
+      transform-origin: 50% 32%;
+      clip-path: polygon(0 32%, 50% 78%, 100% 32%, 100% 0, 0 0);
+      background: linear-gradient(180deg, #f2ddc8, #d9b998);
+      border: 1px solid rgba(49, 40, 36, .12);
+      transition: transform 1s cubic-bezier(.16,1,.3,1);
+    }
+    .wax-seal {
+      position: absolute;
+      z-index: 5;
+      left: 50%;
+      top: 55%;
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 25%, #e8bbb1, var(--rose) 54%, #b87870);
+      color: #fffaf4;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 28px;
+      font-weight: 700;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 12px 28px rgba(132, 83, 76, .26);
+      transition: opacity .55s ease, transform .85s ease;
+    }
+    .envelope-button.opening .envelope-flap { transform: rotateX(178deg); }
+    .envelope-button.opening .letter-card {
+      z-index: 6;
+      transform: translateY(-95px);
+      transition: transform 1s cubic-bezier(.16,1,.3,1), z-index 0s;
+    }
+    .envelope-button.opening .wax-seal { opacity: 0; transform: translate(-50%, -50%) scale(.75); }
+    .open-hint {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      animation: hintPulse 2.4s ease-in-out infinite;
+    }
+
+    .site {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    body.invitation-open .site {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .nav {
+      position: absolute;
+      z-index: 40;
+      inset: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 16px clamp(18px, 5vw, 70px);
+      background: rgba(226, 209, 189, .72);
+      border-bottom: 1px solid rgba(49, 40, 36, .08);
+      backdrop-filter: blur(18px);
+    }
+    .brand {
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(28px, 3vw, 38px);
+      font-weight: 700;
+      line-height: 1;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .nav-links a {
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .section { padding: clamp(72px, 10vw, 120px) clamp(18px, 5vw, 70px); }
+    .inner { width: min(1160px, 100%); margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h2, h3 {
+      margin: 0;
+      font-family: "Cormorant Garamond", serif;
+      line-height: .98;
+    }
+    h2 { font-size: clamp(44px, 8vw, 92px); }
+    h3 { font-size: clamp(30px, 5vw, 54px); }
+    .lead {
+      max-width: 700px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: clamp(16px, 2vw, 20px);
+    }
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      align-items: end;
+      padding-top: 120px;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(183, 143, 79, .2), transparent 28%),
+        linear-gradient(135deg, #cdb79f, #e2d1bd 55%, #bfa68d);
+      color: var(--ink);
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 34%;
+      z-index: -1;
+      background: linear-gradient(to top, var(--ivory), transparent);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, .68fr) minmax(340px, 1.32fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+    }
+    .hero .inner.hero-grid { width: min(1400px, 97%); }
+    .hero-panel {
+      width: min(720px, 100%);
+      padding: clamp(22px, 4vw, 42px);
+      border: 1px solid rgba(255, 250, 243, .24);
+      border-radius: 16px;
+      background: rgba(243, 229, 211, .72);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, .22);
+      backdrop-filter: blur(12px);
+    }
+    .hero .lead { color: var(--muted); }
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-bottom: 22px;
+      padding: 10px 16px;
+      border: 1px solid rgba(198, 161, 91, .34);
+      border-radius: 999px;
+      background: rgba(255, 253, 248, .82);
+      color: var(--gold-dark);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .hero-title {
+      margin: 0;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(40px, 6.5vw, 88px);
+      line-height: 1;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .names {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 28px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(40px, 7vw, 74px);
+      font-weight: 700;
+      line-height: 1;
+    }
+    .amp { color: var(--gold-dark); font-style: italic; font-weight: 500; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(14px, 2vw, 22px);
+    }
+    .gallery-card,
+    .music-card {
+      overflow: hidden;
+      border-radius: 16px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .music-card {
+      border: 10px solid rgba(255, 253, 248, .9);
+    }
+    .gallery-card {
+      min-height: clamp(240px, 30vw, 410px);
+      position: relative;
+    }
+    #heroGallery.gallery-grid .gallery-card {
+      aspect-ratio: 3 / 4;
+      min-height: 0;
+    }
+    .gallery-card:nth-child(2n) { transform: translateY(24px); }
+    .gallery-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .gallery-card span {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      left: 14px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 253, 248, .84);
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      text-transform: uppercase;
+      backdrop-filter: blur(10px);
+    }
+    .polaroid-board {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: minmax(62px, 6.2vw);
+      gap: clamp(7px, 1.2vw, 14px);
+      margin-top: clamp(28px, 5vw, 56px);
+      padding: clamp(10px, 2vw, 24px);
+      border: 1px solid rgba(47, 39, 34, .14);
+      border-radius: 8px;
+      background:
+        linear-gradient(rgba(255, 253, 248, .68), rgba(255, 253, 248, .68)),
+        radial-gradient(circle at 14% 12%, rgba(183, 143, 79, .22), transparent 28%),
+        radial-gradient(circle at 80% 16%, rgba(201, 154, 142, .2), transparent 24%),
+        #dfcdb8;
+      box-shadow: inset 0 0 80px rgba(47, 39, 34, .08), 0 28px 70px rgba(47, 39, 34, .14);
+    }
+    .polaroid-board .gallery-card {
+      min-height: 0;
+      border: clamp(7px, 1vw, 12px) solid #fffdf8;
+      border-bottom-width: clamp(26px, 3vw, 42px);
+      border-radius: 2px;
+      background: #fffdf8;
+      box-shadow: 0 14px 30px rgba(47, 39, 34, .22);
+      transition: transform .7s cubic-bezier(.16,1,.3,1), box-shadow .7s ease;
+    }
+    .polaroid-board .gallery-card:hover {
+      z-index: 4;
+      box-shadow: 0 22px 42px rgba(47, 39, 34, .28);
+    }
+    .polaroid-board .gallery-card span {
+      right: 8px;
+      bottom: calc(clamp(26px, 3vw, 42px) * -1);
+      left: 8px;
+      min-height: clamp(24px, 3vw, 38px);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(13px, 1.6vw, 18px);
+      font-weight: 700;
+      text-transform: none;
+      backdrop-filter: none;
+    }
+    .polaroid-board .gallery-card:nth-child(1) { grid-column: 1 / 6; grid-row: 1 / 4; transform: rotate(-2.4deg); }
+    .polaroid-board .gallery-card:nth-child(2) { grid-column: 6 / 10; grid-row: 1 / 4; transform: rotate(2deg); }
+    .polaroid-board .gallery-card:nth-child(3) { grid-column: 10 / 13; grid-row: 1 / 5; transform: rotate(-3deg); }
+    .polaroid-board .gallery-card:nth-child(4) { grid-column: 1 / 5; grid-row: 4 / 7; transform: rotate(1.8deg); }
+    .polaroid-board .gallery-card:nth-child(5) { grid-column: 5 / 9; grid-row: 4 / 8; transform: rotate(-1deg); }
+    .polaroid-board .gallery-card:nth-child(6) { grid-column: 9 / 13; grid-row: 5 / 8; transform: rotate(2.8deg); }
+    .polaroid-board .gallery-card:nth-child(7) { grid-column: 1 / 4; grid-row: 7 / 10; transform: rotate(-3.2deg); }
+    .polaroid-board .gallery-card:nth-child(8) { grid-column: 4 / 8; grid-row: 8 / 11; transform: rotate(1.4deg); }
+    .polaroid-board .gallery-card:nth-child(9) { grid-column: 8 / 13; grid-row: 8 / 11; transform: rotate(-1.8deg); }
+    .polaroid-board .gallery-card:nth-child(1):hover { transform: rotate(-1deg) translateY(-8px); }
+    .polaroid-board .gallery-card:nth-child(2):hover { transform: rotate(.8deg) translateY(-8px); }
+    .polaroid-board .gallery-card:nth-child(3):hover { transform: rotate(-1.4deg) translateY(-8px); }
+    .polaroid-board .gallery-card:nth-child(4):hover { transform: rotate(.8deg) translateY(-8px); }
+    .polaroid-board .gallery-card:nth-child(5):hover { transform: rotate(0deg) translateY(-8px); }
+    .polaroid-board .gallery-card:nth-child(6):hover { transform: rotate(1deg) translateY(-8px); }
+    .polaroid-board .gallery-card:nth-child(7):hover { transform: rotate(-1.4deg) translateY(-8px); }
+    .polaroid-board .gallery-card:nth-child(8):hover { transform: rotate(.4deg) translateY(-8px); }
+    .polaroid-board .gallery-card:nth-child(9):hover { transform: rotate(-.6deg) translateY(-8px); }
+    .button-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 12px 18px;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .button.secondary { background: transparent; color: var(--ink); }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, .86fr) minmax(320px, 1fr);
+      gap: clamp(28px, 6vw, 78px);
+      align-items: start;
+    }
+    .section-head {
+      position: sticky;
+      top: 18px;
+      z-index: 2;
+      width: fit-content;
+      margin-bottom: 26px;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(243, 229, 211, .88);
+      color: var(--gold-dark);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      backdrop-filter: blur(12px);
+    }
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 30px;
+    }
+    .count-box,
+    .timeline-card,
+    .rsvp-box,
+    .calendar {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 253, 248, .76);
+      box-shadow: 0 18px 50px rgba(49, 40, 36, .08);
+    }
+    .count-box {
+      min-height: 112px;
+      display: grid;
+      place-items: center;
+      padding: 18px 10px;
+      text-align: center;
+    }
+    .count-box strong {
+      display: block;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(34px, 6vw, 58px);
+      line-height: .9;
+    }
+    .count-box span {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .calendar {
+      padding: clamp(18px, 3vw, 30px);
+    }
+    .calendar-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      color: var(--gold-dark);
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .day-label, .day {
+      min-height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      font-weight: 800;
+    }
+    .day-label { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .day { background: rgba(198, 161, 91, .12); }
+    .day.empty { background: transparent; }
+    .day.highlight { background: var(--gold); color: white; box-shadow: 0 12px 28px rgba(155, 120, 59, .25); }
+    .band {
+      background: rgba(255, 253, 248, .72);
+      border-block: 1px solid var(--line);
+    }
+    .venue-image {
+      overflow: hidden;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+    .venue-image img {
+      width: 100%;
+      height: clamp(330px, 48vw, 520px);
+      object-fit: cover;
+    }
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 34px;
+    }
+    .timeline-card {
+      min-height: 205px;
+      padding: 22px;
+    }
+    .timeline-card .number {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 20px;
+      border-radius: 50%;
+      background: rgba(198, 161, 91, .18);
+      color: var(--gold-dark);
+      font-weight: 800;
+    }
+    .timeline-card .time { color: var(--gold-dark); font-weight: 800; }
+    .timeline-card h4 { margin: 6px 0 8px; font-size: 20px; }
+    .timeline-card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .music-card {
+      padding: clamp(22px, 4vw, 40px);
+      display: grid;
+      gap: 18px;
+      align-content: center;
+      min-height: 280px;
+    }
+    .music-actions {
+      display: grid;
+      gap: 12px;
+    }
+    .music-frame {
+      width: 100%;
+      min-height: 120px;
+      border: 0;
+      border-radius: 12px;
+      background: white;
+      display: none;
+    }
+    .rsvp-box { padding: clamp(20px, 4vw, 34px); }
+    .form-grid { display: grid; gap: 14px; }
+    label {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    input, select, textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      outline: none;
+    }
+    textarea { min-height: 128px; resize: vertical; }
+    .form-message { min-height: 24px; margin: 12px 0 0; color: var(--gold-dark); font-weight: 800; }
+    .footer { padding: 36px clamp(18px, 5vw, 70px) 56px; color: var(--muted); text-align: center; }
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .95s ease, transform .95s cubic-bezier(.16,1,.3,1); }
+    .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+    @keyframes envelopeFloat {
+      0%, 100% { transform: translateY(0) rotateX(0); }
+      50% { transform: translateY(-7px) rotateX(1deg); }
+    }
+    @keyframes hintPulse {
+      0%, 100% { opacity: .58; }
+      50% { opacity: 1; }
+    }
+    @keyframes softRise {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    @media (max-width: 940px) {
+      .nav { position: absolute; }
+      .nav-links { display: none; }
+      .hero-grid, .split { grid-template-columns: 1fr; }
+      .hero { min-height: auto; }
+      .gallery-grid, .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .polaroid-board { grid-auto-rows: minmax(58px, 10vw); }
+    }
+    @media (max-width: 560px) {
+      .section { padding-top: 60px; padding-bottom: 60px; }
+      .countdown, .timeline, .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-card,
+      .gallery-card:nth-child(2n) { min-height: 300px; transform: none; }
+      .polaroid-board {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        grid-auto-rows: 74px;
+        gap: 7px;
+        padding: 9px;
+      }
+      .polaroid-board .gallery-card { min-height: 0; }
+      .polaroid-board .gallery-card:nth-child(1) { grid-column: 1 / 4; grid-row: 1 / 3; transform: rotate(-2deg); }
+      .polaroid-board .gallery-card:nth-child(2) { grid-column: 4 / 7; grid-row: 1 / 3; transform: rotate(2deg); }
+      .polaroid-board .gallery-card:nth-child(3) { grid-column: 1 / 3; grid-row: 3 / 5; transform: rotate(-3deg); }
+      .polaroid-board .gallery-card:nth-child(4) { grid-column: 3 / 5; grid-row: 3 / 5; transform: rotate(1deg); }
+      .polaroid-board .gallery-card:nth-child(5) { grid-column: 5 / 7; grid-row: 3 / 6; transform: rotate(3deg); }
+      .polaroid-board .gallery-card:nth-child(6) { grid-column: 1 / 4; grid-row: 5 / 7; transform: rotate(1.5deg); }
+      .polaroid-board .gallery-card:nth-child(7) { grid-column: 4 / 7; grid-row: 6 / 8; transform: rotate(-2deg); }
+      .polaroid-board .gallery-card:nth-child(8) { grid-column: 1 / 3; grid-row: 7 / 9; transform: rotate(-1deg); }
+      .polaroid-board .gallery-card:nth-child(9) { grid-column: 3 / 7; grid-row: 8 / 10; transform: rotate(1.5deg); }
+      .calendar-grid { gap: 5px; }
+      .day-label, .day { min-height: 36px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="intro" id="intro">
+    <div class="envelope-stage">
+      <div class="intro-text">
+        <p data-text="intro.eyebrow">You are invited</p>
+        <h1 data-text="intro.title">Open the letter</h1>
+      </div>
+      <button class="envelope-button" id="openInvitation" aria-label="Open invitation">
+        <div class="envelope-back"></div>
+        <div class="letter-card">
+          <span data-text="intro.letterTop">Wedding Invitation</span>
+          <strong data-text="intro.letterNames">O & Y</strong>
+          <small data-text="intro.letterHint">Tap to open</small>
+        </div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-front"></div>
+        <div class="wax-seal" data-text="couple.shortNames">O & Y</div>
+      </button>
+      <div class="open-hint" data-text="intro.tapText">Tap the envelope</div>
+    </div>
+  </div>
+
+  <div class="site">
+    <header class="nav">
+      <div class="brand" data-text="couple.shortNames">O & Y</div>
+      <nav class="nav-links" aria-label="Wedding sections">
+        <a href="#date">Date</a>
+        <a href="#gallery">Photos</a>
+        <a href="#location">Location</a>
+        <a href="#program">Program</a>
+        <a href="#music">Music</a>
+        <a href="#rsvp">RSVP</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="section hero" id="home">
+        <div class="inner hero-grid">
+          <div class="hero-panel reveal">
+            <div class="date-pill" data-text="wedding.displayDate">Friday, 10 July 2026</div>
+            <p class="eyebrow" data-text="hero.eyebrow">Together with their families</p>
+            <h1 class="hero-title" data-text="hero.title">A Classic Modern Wedding</h1>
+            <p class="lead" data-text="hero.subtitle">A warm evening, a letter opened, and a new chapter for two people we love.</p>
+            <div class="names">
+              <span data-text="couple.groom">Omar</span>
+              <span class="amp">&</span>
+              <span data-text="couple.bride">Yara</span>
+            </div>
+            <div class="button-row">
+              <a class="button" href="#rsvp" data-text="hero.primaryButton">Send RSVP</a>
+              <a class="button secondary" href="#gallery" data-text="hero.secondaryButton">View Photos</a>
+            </div>
+          </div>
+
+          <div class="gallery-grid reveal" id="heroGallery"></div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="gallery">
+        <div class="inner">
+          <div class="section-head">Photos</div>
+          <p class="eyebrow" data-text="photos.galleryEyebrow">Their story</p>
+          <h2 data-text="photos.galleryTitle">Photos</h2>
+          <p class="lead" data-text="photos.galleryDescription">A curated set of favorite memories for the bride, groom, family, and celebration.</p>
+          <div class="polaroid-board" id="galleryGrid">
+          </div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="date">
+        <div class="inner split">
+          <div>
+            <div class="section-head">Date</div>
+            <p class="eyebrow" data-text="dateSection.eyebrow">Save the date</p>
+            <h2 data-text="dateSection.title">July 2026</h2>
+            <p class="lead" data-text="dateSection.subtitle">The countdown is on for a night of vows, dinner, dancing, and soft gold memories.</p>
+            <div class="countdown">
+              <div class="count-box"><strong id="days">0</strong><span>Days</span></div>
+              <div class="count-box"><strong id="hours">0</strong><span>Hours</span></div>
+              <div class="count-box"><strong id="minutes">0</strong><span>Minutes</span></div>
+              <div class="count-box"><strong id="seconds">0</strong><span>Seconds</span></div>
+            </div>
+          </div>
+          <div class="calendar">
+            <div class="calendar-head">
+              <span data-text="calendar.month">July</span>
+              <span data-text="calendar.year">2026</span>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section band reveal" id="location">
+        <div class="inner split">
+          <div class="venue-image">
+            <img data-src="location.image" src="" alt="Wedding venue" />
+          </div>
+          <div>
+            <div class="section-head">Location</div>
+            <p class="eyebrow" data-text="location.eyebrow">Location</p>
+            <h2 data-text="location.name">The Grand Garden</h2>
+            <p class="lead" data-text="location.description">A refined garden setting with a classic evening mood.</p>
+            <p class="lead" data-text="location.address">Cairo, Egypt</p>
+            <div class="button-row">
+              <a class="button" id="mapsButton" href="#" target="_blank" rel="noreferrer" data-text="location.mapButton">Open in Google Maps</a>
+              <a class="button secondary" id="callButton" href="#" data-text="location.callButton">Call Venue</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="program">
+        <div class="inner">
+          <div class="section-head">Program</div>
+          <p class="eyebrow" data-text="program.eyebrow">Program</p>
+          <h2 data-text="program.title">Evening Timeline</h2>
+          <p class="lead" data-text="program.subtitle">A graceful flow for the celebration.</p>
+          <div class="timeline" id="programGrid"></div>
+        </div>
+      </section>
+
+      <section class="section band reveal" id="music">
+        <div class="inner split">
+          <div>
+            <div class="section-head">Music</div>
+            <p class="eyebrow" data-text="music.eyebrow">Music</p>
+            <h2 data-text="music.title">Their Song</h2>
+            <p class="lead" data-text="music.description">A song chosen for the evening.</p>
+          </div>
+          <div class="music-card">
+            <iframe class="music-frame" id="musicFrame" title="Wedding song player" allow="autoplay; encrypted-media"></iframe>
+            <div class="music-actions">
+              <a class="button" id="musicLink" href="#" target="_blank" rel="noreferrer" data-text="music.buttonText">Open song</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section reveal" id="rsvp">
+        <div class="inner split">
+          <div>
+            <div class="section-head">RSVP</div>
+            <p class="eyebrow" data-text="rsvp.eyebrow">RSVP</p>
+            <h2 data-text="rsvp.title">Will you join us?</h2>
+            <p class="lead" data-text="rsvp.description">Send your response and a message for Omar and Yara.</p>
+          </div>
+          <form class="rsvp-box" id="rsvpForm">
+            <div class="form-grid">
+              <label>Your name<input name="name" type="text" placeholder="Full name" required /></label>
+              <label>Attendance
+                <select name="attendance" required>
+                  <option value="">Choose an answer</option>
+                  <option value="yes">Yes, I will attend</option>
+                  <option value="no">Sorry, I cannot attend</option>
+                </select>
+              </label>
+              <label>Message<textarea name="message" placeholder="Leave a message"></textarea></label>
+              <label><span data-text="rsvp.songLabel">Song dedication link</span><input name="songLink" type="url" data-placeholder="rsvp.songPlaceholder" placeholder="YouTube, Spotify, Anghami, or SoundCloud link" /></label>
+              <button class="button" type="submit" data-text="rsvp.buttonText">Send RSVP</button>
+            </div>
+            <p class="form-message" id="formMessage" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><span data-text="footer.text">Made with love for Omar & Yara.</span></footer>
+  </div>
+
+  <script src="wedding-config.js"></script>
+  <script>
+    const config = window.WEDDING_CONFIG;
+    const $ = (selector) => document.querySelector(selector);
+
+    function getValue(path) {
+      return path.split(".").reduce((value, key) => value && value[key], config);
+    }
+
+    function setTextContent() {
+      document.querySelectorAll("[data-text]").forEach((element) => {
+        const value = getValue(element.dataset.text);
+        if (value !== undefined) element.textContent = value;
+      });
+    }
+
+    function setImages() {
+      document.querySelectorAll("[data-src]").forEach((image) => {
+        const value = getValue(image.dataset.src);
+        if (value) image.src = value;
+      });
+    }
+
+    function setPlaceholders() {
+      document.querySelectorAll("[data-placeholder]").forEach((element) => {
+        const value = getValue(element.dataset.placeholder);
+        if (value !== undefined) element.placeholder = value;
+      });
+    }
+
+    function buildGalleryCard(item) {
+      const figure = document.createElement("figure");
+      figure.className = "gallery-card";
+
+      const image = document.createElement("img");
+      image.src = item.image || "";
+      image.alt = item.caption || "Wedding photo";
+
+      const caption = document.createElement("span");
+      caption.textContent = item.caption || "Wedding photo";
+
+      figure.append(image, caption);
+      return figure;
+    }
+
+    function buildGallery() {
+      const heroItems = (config?.photos?.hero) || (config?.photos?.gallery || []).slice(0, 3);
+      const items = config?.photos?.gallery || [];
+      const heroGallery = $("#heroGallery");
+      const gallery = $("#galleryGrid");
+      heroGallery.innerHTML = "";
+      gallery.innerHTML = "";
+      heroItems.slice(0, 3).forEach((item) => heroGallery.appendChild(buildGalleryCard(item)));
+      items.forEach((item) => gallery.appendChild(buildGalleryCard(item)));
+    }
+
+    function applyComputedDateText() {
+      const date = new Date(config.wedding.date);
+      if (Number.isNaN(date.getTime())) return;
+      const displayDate = new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(date);
+      const month = new Intl.DateTimeFormat("en", { month: "long" }).format(date);
+      const year = String(date.getFullYear());
+      document.querySelectorAll('[data-text="wedding.displayDate"]').forEach((element) => element.textContent = displayDate);
+      document.querySelectorAll('[data-text="dateSection.title"]').forEach((element) => element.textContent = `${month} ${year}`);
+      document.querySelectorAll('[data-text="calendar.month"]').forEach((element) => element.textContent = month);
+      document.querySelectorAll('[data-text="calendar.year"]').forEach((element) => element.textContent = year);
+    }
+
+    function openInvitation() {
+      const button = $("#openInvitation");
+      button.classList.add("opening");
+      setTimeout(() => {
+        $("#intro").classList.add("hidden");
+        document.body.classList.add("invitation-open");
+      }, 1500);
+    }
+
+    function buildCalendar() {
+      const grid = $("#calendarGrid");
+      const date = new Date(config.wedding.date);
+      const year = date.getFullYear();
+      const month = date.getMonth();
+      const selectedDate = date.getDate();
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      grid.innerHTML = labels.map((day) => `<div class="day-label">${day}</div>`).join("");
+      for (let index = 0; index < firstDay; index += 1) grid.insertAdjacentHTML("beforeend", `<div class="day empty"></div>`);
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        grid.insertAdjacentHTML("beforeend", `<div class="day${day === selectedDate ? " highlight" : ""}">${day}</div>`);
+      }
+    }
+
+    function buildCountdown() {
+      const target = new Date(config.wedding.date).getTime();
+      const parts = { days: $("#days"), hours: $("#hours"), minutes: $("#minutes"), seconds: $("#seconds") };
+      function tick() {
+        const distance = Math.max(0, target - Date.now());
+        parts.days.textContent = Math.floor(distance / 86400000);
+        parts.hours.textContent = String(Math.floor(distance / 3600000) % 24).padStart(2, "0");
+        parts.minutes.textContent = String(Math.floor(distance / 60000) % 60).padStart(2, "0");
+        parts.seconds.textContent = String(Math.floor(distance / 1000) % 60).padStart(2, "0");
+      }
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function buildProgram() {
+      $("#programGrid").innerHTML = config.program.items.map((item, index) => `
+        <article class="timeline-card">
+          <div class="number">${String(index + 1).padStart(2, "0")}</div>
+          <div class="time">${item.time}</div>
+          <h4>${item.title}</h4>
+          <p>${item.note}</p>
+        </article>
+      `).join("");
+    }
+
+    async function submitToEndpoint(guest) {
+      if (!config.rsvp.formActionUrl) return false;
+      await fetch(config.rsvp.formActionUrl, { method: "POST", mode: "no-cors", body: new URLSearchParams(guest) });
+      return true;
+    }
+
+    function saveLocalRsvp(guest) {
+      const saved = JSON.parse(localStorage.getItem("omar-yara-rsvps") || "[]");
+      saved.push(guest);
+      localStorage.setItem("omar-yara-rsvps", JSON.stringify(saved));
+    }
+
+    function wireRsvp() {
+      const form = $("#rsvpForm");
+      const message = $("#formMessage");
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        message.textContent = config.rsvp.loadingMessage;
+        const data = new FormData(form);
+        const guest = {
+          name: data.get("name"),
+          attendance: data.get("attendance"),
+          message: data.get("message"),
+          songLink: data.get("songLink"),
+          submittedAt: new Date().toISOString(),
+        };
+        try {
+          const sent = await submitToEndpoint(guest);
+          if (!sent) saveLocalRsvp(guest);
+          message.textContent = sent ? config.rsvp.sentMessage : config.rsvp.successMessage;
+          form.reset();
+        } catch (error) {
+          saveLocalRsvp(guest);
+          message.textContent = config.rsvp.fallbackMessage;
+        }
+      });
+    }
+
+    function wireMotion() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("in-view");
+        });
+      }, { threshold: .16 });
+      document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
+    }
+
+    function wireLinks() {
+      $("#mapsButton").href = config.location.googleMapsUrl;
+      $("#callButton").href = `tel:${config.location.phone}`;
+      $("#openInvitation").addEventListener("click", openInvitation);
+      wireMusic();
+    }
+
+    function getYouTubeEmbedUrl(url) {
+      try {
+        const parsed = new URL(url);
+        let videoId = "";
+        if (parsed.hostname.includes("youtu.be")) videoId = parsed.pathname.replace("/", "");
+        if (parsed.hostname.includes("youtube.com")) videoId = parsed.searchParams.get("v") || "";
+        return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}` : "";
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function getSpotifyEmbedUrl(url) {
+      try {
+        const parsed = new URL(url);
+        return parsed.hostname.includes("spotify.com") ? `https://open.spotify.com/embed${parsed.pathname}` : "";
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function wireMusic() {
+      const url = config?.music?.externalUrl || "";
+      const link = $("#musicLink");
+      const frame = $("#musicFrame");
+      link.href = url || "#";
+      const embedUrl = getYouTubeEmbedUrl(url) || getSpotifyEmbedUrl(url);
+      if (embedUrl) {
+        frame.src = embedUrl;
+        frame.style.display = "block";
+      }
+    }
+
+    setTextContent();
+    setPlaceholders();
+    applyComputedDateText();
+    setImages();
+    buildGallery();
+    buildCalendar();
+    buildCountdown();
+    buildProgram();
+    wireRsvp();
+    wireMotion();
+    wireLinks();
+  </script>
+</body>
+</html>

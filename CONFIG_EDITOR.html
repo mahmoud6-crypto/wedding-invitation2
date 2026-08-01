@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CONFIG EDITOR - Omar & Yara</title>
+  <script src="wedding-config.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #fffaf1, #fbf6ee 55%, #f1e1d4);
+      color: #312824;
+      font-family: Inter, Arial, sans-serif;
+      line-height: 1.55;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px clamp(16px, 4vw, 44px);
+      background: rgba(255, 253, 248, .9);
+      border-bottom: 1px solid rgba(49, 40, 36, .12);
+      backdrop-filter: blur(16px);
+    }
+    h1 { margin: 0; font-size: clamp(26px, 4vw, 42px); }
+    main { width: min(1140px, 100%); margin: 0 auto; padding: 28px 16px 70px; }
+    section {
+      margin: 18px 0;
+      padding: 20px;
+      border: 1px solid rgba(49, 40, 36, .12);
+      border-radius: 10px;
+      background: rgba(255, 253, 248, .92);
+      box-shadow: 0 18px 44px rgba(49, 40, 36, .08);
+    }
+    h2 { margin: 0 0 16px; font-size: 22px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    label,
+    .image-field {
+      display: grid;
+      gap: 7px;
+      color: #7a6d64;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    input,
+    textarea,
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid rgba(49, 40, 36, .16);
+      border-radius: 8px;
+      background: white;
+      color: #312824;
+      font: inherit;
+      text-transform: none;
+      outline: none;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .full { grid-column: 1 / -1; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .button {
+      min-height: 46px;
+      padding: 11px 16px;
+      border: 1px solid #312824;
+      border-radius: 999px;
+      background: #312824;
+      color: white;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .button.secondary { background: transparent; color: #312824; }
+    .note { margin: 8px 0 0; color: #7a6d64; font-size: 14px; }
+    .project-badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      margin-bottom: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #312824;
+      color: #fffaf1;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .paste-panel,
+    .main-images {
+      border: 2px solid rgba(198, 161, 91, .42);
+      background: linear-gradient(135deg, #fffdf8, #f5e6d8);
+    }
+    .paste-grid {
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) minmax(240px, 1fr);
+      gap: 14px;
+      align-items: end;
+    }
+    .paste-target {
+      min-height: 74px;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      border: 1px dashed rgba(49, 40, 36, .35);
+      border-radius: 10px;
+      background: #fff8ef;
+      color: #7a6d64;
+      font-weight: 800;
+      text-align: center;
+    }
+    .image-tools {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+    .image-drop {
+      min-height: 110px;
+      display: grid;
+      place-items: center;
+      padding: 14px;
+      border: 1px dashed rgba(49, 40, 36, .3);
+      border-radius: 10px;
+      background: #fff8ef;
+      color: #7a6d64;
+      text-align: center;
+      text-transform: none;
+      cursor: pointer;
+    }
+    .main-images .image-drop {
+      min-height: 150px;
+      border-width: 2px;
+      background: #fff4e8;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .image-drop.is-dragover {
+      border-color: #312824;
+      background: #f2e2d5;
+    }
+    .preview {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border: 1px solid rgba(49, 40, 36, .12);
+      border-radius: 10px;
+      background: #fbf6ee;
+    }
+    .main-images .preview {
+      max-height: 360px;
+    }
+    .hidden-file { display: none; }
+    #output {
+      min-height: 260px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      white-space: pre;
+    }
+    @media (max-width: 760px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .grid,
+      .paste-grid,
+      .image-tools { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="project-badge">Omar & Yara New Website</div>
+      <h1>CONFIG EDITOR</h1>
+      <p class="note">Choose an image target, copy an image, then press Ctrl + V anywhere on this page.</p>
+    </div>
+    <div class="actions">
+      <button class="button" id="copyBtn">Copy settings</button>
+      <button class="button secondary" id="downloadTxtBtn">Download TXT</button>
+      <a class="button secondary" href="file:///C:/Users/DOMAIN/OneDrive/Desktop/Omar%26Yara/index.html">Preview Omar & Yara</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="paste-panel">
+      <h2>Quick Image Paste</h2>
+      <p class="note">Pick the image slot first. Then copy an image and press Ctrl + V.</p>
+      <div class="paste-grid">
+        <label>
+          Image target
+          <select id="pasteTarget">
+            <option value="photos.hero.0.image">Top photo 1 (Omar)</option>
+            <option value="photos.hero.1.image">Top photo 2 (Yara)</option>
+            <option value="photos.hero.2.image">Top photo 3 (Omar & Yara)</option>
+            <option value="photos.gallery.0.image">Photo slot 1</option>
+            <option value="photos.gallery.1.image">Photo slot 2</option>
+            <option value="photos.gallery.2.image">Photo slot 3</option>
+            <option value="photos.gallery.3.image">Photo slot 4</option>
+            <option value="photos.gallery.4.image">Photo slot 5</option>
+            <option value="photos.gallery.5.image">Photo slot 6</option>
+            <option value="photos.gallery.6.image">Photo slot 7</option>
+            <option value="photos.gallery.7.image">Photo slot 8</option>
+            <option value="photos.gallery.8.image">Photo slot 9</option>
+            <option value="location.image">Venue image</option>
+          </select>
+        </label>
+        <div class="paste-target" id="pasteStatus">Copy an image, then press Ctrl + V</div>
+      </div>
+    </section>
+
+    <div id="editor"></div>
+
+    <section>
+      <h2>Generated Settings</h2>
+      <p class="note">Click Copy settings, then open wedding-config.js, press Ctrl + A, Ctrl + V, and Ctrl + S.</p>
+      <textarea id="output" readonly></textarea>
+    </section>
+  </main>
+
+  <script>
+    const config = structuredClone(window.WEDDING_CONFIG);
+    const imageSetters = {};
+
+    const fields = [
+      ["Top of Page Photos", [
+        ["photos.hero.0.image", "Top photo 1 (Omar)", "image"],
+        ["photos.hero.0.caption", "Top photo 1 caption"],
+        ["photos.hero.1.image", "Top photo 2 (Yara)", "image"],
+        ["photos.hero.1.caption", "Top photo 2 caption"],
+        ["photos.hero.2.image", "Top photo 3 (Omar & Yara)", "image"],
+        ["photos.hero.2.caption", "Top photo 3 caption"],
+      ], "top-images"],
+      ["Main Images", [
+        ["photos.gallery.0.image", "Photo slot 1", "image"],
+        ["photos.gallery.0.caption", "Photo slot 1 caption"],
+        ["photos.gallery.1.image", "Photo slot 2", "image"],
+        ["photos.gallery.1.caption", "Photo slot 2 caption"],
+        ["photos.gallery.2.image", "Photo slot 3", "image"],
+        ["photos.gallery.2.caption", "Photo slot 3 caption"],
+        ["photos.gallery.3.image", "Photo slot 4", "image"],
+        ["photos.gallery.3.caption", "Photo slot 4 caption"],
+        ["photos.gallery.4.image", "Photo slot 5", "image"],
+        ["photos.gallery.4.caption", "Photo slot 5 caption"],
+        ["photos.gallery.5.image", "Photo slot 6", "image"],
+        ["photos.gallery.5.caption", "Photo slot 6 caption"],
+        ["photos.gallery.6.image", "Photo slot 7", "image"],
+        ["photos.gallery.6.caption", "Photo slot 7 caption"],
+        ["photos.gallery.7.image", "Photo slot 8", "image"],
+        ["photos.gallery.7.caption", "Photo slot 8 caption"],
+        ["photos.gallery.8.image", "Photo slot 9", "image"],
+        ["photos.gallery.8.caption", "Photo slot 9 caption"],
+      ], "main-images"],
+      ["Envelope Opening", [
+        ["intro.eyebrow", "Small top text"],
+        ["intro.title", "Opening title"],
+        ["intro.letterTop", "Letter top text"],
+        ["intro.letterHint", "Letter hint"],
+        ["intro.tapText", "Tap instruction"],
+      ]],
+      ["Couple", [
+        ["couple.groom", "Groom name"],
+        ["couple.bride", "Bride name"],
+        ["couple.shortNames", "Short names"],
+      ]],
+      ["Wedding Date", [
+        ["wedding.date", "Exact date and time"],
+        ["wedding.displayDate", "Displayed date"],
+      ]],
+      ["Hero Text", [
+        ["hero.eyebrow", "Hero small text"],
+        ["hero.title", "Hero title"],
+        ["hero.subtitle", "Hero subtitle", "textarea"],
+        ["hero.primaryButton", "Primary button"],
+        ["hero.secondaryButton", "Secondary button"],
+      ]],
+      ["Photos Section", [
+        ["photos.galleryEyebrow", "Small text"],
+        ["photos.galleryTitle", "Title"],
+        ["photos.galleryDescription", "Description", "textarea"],
+      ]],
+      ["Date Section", [
+        ["dateSection.eyebrow", "Small text"],
+        ["dateSection.title", "Title"],
+        ["dateSection.subtitle", "Subtitle", "textarea"],
+      ]],
+      ["Location", [
+        ["location.name", "Venue name"],
+        ["location.description", "Venue description", "textarea"],
+        ["location.address", "Address"],
+        ["location.image", "Venue image", "image"],
+        ["location.googleMapsUrl", "Google Maps link"],
+        ["location.phone", "Phone"],
+        ["location.mapButton", "Map button text"],
+        ["location.callButton", "Call button text"],
+      ]],
+      ["Program", [
+        ["program.eyebrow", "Small text"],
+        ["program.title", "Title"],
+        ["program.subtitle", "Subtitle", "textarea"],
+        ["program.items.0.time", "Item 1 time"],
+        ["program.items.0.title", "Item 1 title"],
+        ["program.items.0.note", "Item 1 note"],
+        ["program.items.1.time", "Item 2 time"],
+        ["program.items.1.title", "Item 2 title"],
+        ["program.items.1.note", "Item 2 note"],
+        ["program.items.2.time", "Item 3 time"],
+        ["program.items.2.title", "Item 3 title"],
+        ["program.items.2.note", "Item 3 note"],
+        ["program.items.3.time", "Item 4 time"],
+        ["program.items.3.title", "Item 4 title"],
+        ["program.items.3.note", "Item 4 note"],
+      ]],
+      ["Music", [
+        ["music.eyebrow", "Small text"],
+        ["music.title", "Title"],
+        ["music.description", "Description", "textarea"],
+        ["music.externalUrl", "YouTube, Spotify, Anghami, or SoundCloud link"],
+        ["music.buttonText", "Music button text"],
+      ]],
+      ["RSVP", [
+        ["rsvp.eyebrow", "Small text"],
+        ["rsvp.title", "Title"],
+        ["rsvp.description", "Description", "textarea"],
+        ["rsvp.buttonText", "Button text"],
+        ["rsvp.songLabel", "Song link label"],
+        ["rsvp.songPlaceholder", "Song link placeholder"],
+        ["rsvp.formActionUrl", "Google Sheets endpoint"],
+      ]],
+      ["Footer", [
+        ["footer.text", "Footer text"],
+      ]],
+    ];
+
+    function get(path) {
+      return path.split(".").reduce((value, key) => value && value[key], config);
+    }
+
+    function set(path, value) {
+      const keys = path.split(".");
+      const last = keys.pop();
+      const target = keys.reduce((obj, key) => obj[key], config);
+      target[last] = value;
+      updateOutput();
+    }
+
+    function fileToDataUrl(file, callback) {
+      if (!file || !file.type.startsWith("image/")) {
+        alert("Please copy or choose an image file.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.addEventListener("load", () => callback(reader.result));
+      reader.readAsDataURL(file);
+    }
+
+    function createImageField(path, label) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "image-field full";
+      wrapper.innerHTML = `<span>${label}</span>`;
+
+      const currentValue = get(path) || "";
+      const fileInput = document.createElement("input");
+      fileInput.type = "file";
+      fileInput.accept = "image/*";
+      fileInput.className = "hidden-file";
+
+      const drop = document.createElement("div");
+      drop.className = "image-drop";
+      drop.tabIndex = 0;
+      drop.textContent = "Click to choose, drag image here, or paste after selecting this field.";
+
+      const preview = document.createElement("img");
+      preview.className = "preview";
+      preview.alt = `${label} preview`;
+      preview.hidden = !currentValue;
+      if (currentValue) preview.src = currentValue;
+
+      const textInput = document.createElement("input");
+      textInput.value = currentValue;
+      textInput.placeholder = "Image data or URL appears here.";
+
+      const clearButton = document.createElement("button");
+      clearButton.type = "button";
+      clearButton.className = "button secondary";
+      clearButton.textContent = "Clear";
+
+      function setImage(value) {
+        set(path, value);
+        textInput.value = value;
+        preview.hidden = !value;
+        if (value) preview.src = value;
+      }
+
+      imageSetters[path] = setImage;
+
+      fileInput.addEventListener("change", () => fileToDataUrl(fileInput.files[0], setImage));
+      drop.addEventListener("click", () => fileInput.click());
+      drop.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") fileInput.click();
+      });
+      drop.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        drop.classList.add("is-dragover");
+      });
+      drop.addEventListener("dragleave", () => drop.classList.remove("is-dragover"));
+      drop.addEventListener("drop", (event) => {
+        event.preventDefault();
+        drop.classList.remove("is-dragover");
+        fileToDataUrl(event.dataTransfer.files[0], setImage);
+      });
+      drop.addEventListener("paste", (event) => {
+        const item = [...event.clipboardData.items].find((entry) => entry.type.startsWith("image/"));
+        if (item) {
+          event.preventDefault();
+          fileToDataUrl(item.getAsFile(), setImage);
+        }
+      });
+      textInput.addEventListener("input", () => setImage(textInput.value));
+      clearButton.addEventListener("click", () => setImage(""));
+
+      const tools = document.createElement("div");
+      tools.className = "image-tools";
+      tools.append(textInput, clearButton);
+      wrapper.append(fileInput, drop, preview, tools);
+      return wrapper;
+    }
+
+    function createField(path, label, type = "input") {
+      if (type === "image") return createImageField(path, label);
+      const wrapper = document.createElement("label");
+      if (type === "textarea") wrapper.className = "full";
+      wrapper.textContent = label;
+      const control = document.createElement(type === "textarea" ? "textarea" : "input");
+      control.value = get(path) || "";
+      control.addEventListener("input", () => set(path, control.value));
+      wrapper.appendChild(control);
+      return wrapper;
+    }
+
+    function render() {
+      const editor = document.getElementById("editor");
+      fields.forEach(([title, sectionFields, className]) => {
+        const section = document.createElement("section");
+        if (className) section.className = className;
+        section.innerHTML = `<h2>${title}</h2>`;
+        const grid = document.createElement("div");
+        grid.className = "grid";
+        sectionFields.forEach((field) => grid.appendChild(createField(...field)));
+        section.appendChild(grid);
+        editor.appendChild(section);
+      });
+    }
+
+    function toConfigFile() {
+      return `window.WEDDING_CONFIG = ${JSON.stringify(config, null, 2)};\n`;
+    }
+
+    function updateOutput() {
+      document.getElementById("output").value = toConfigFile();
+    }
+
+    document.addEventListener("paste", (event) => {
+      const item = [...event.clipboardData.items].find((entry) => entry.type.startsWith("image/"));
+      if (!item) return;
+      event.preventDefault();
+      const path = document.getElementById("pasteTarget").value;
+      const status = document.getElementById("pasteStatus");
+      fileToDataUrl(item.getAsFile(), (value) => {
+        if (imageSetters[path]) imageSetters[path](value);
+        else set(path, value);
+        status.textContent = "Image pasted successfully. Now click Copy settings.";
+      });
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const text = toConfigFile();
+      try {
+        await navigator.clipboard.writeText(text);
+        alert("Settings copied. Open wedding-config.js, select all, paste, then save.");
+      } catch (error) {
+        const output = document.getElementById("output");
+        output.focus();
+        output.select();
+        alert("Copy was blocked. The settings text is selected now; press Ctrl + C.");
+      }
+    });
+
+    document.getElementById("downloadTxtBtn").addEventListener("click", () => {
+      const blob = new Blob([toConfigFile()], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "wedding-config.txt";
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    render();
+    updateOutput();
+  </script>
+</body>
+</html>
